@@ -14,8 +14,9 @@
 | **Music Visualizer** | Seven styles, seven color themes, full screen |
 | **Audio Meters** | VU needles, LED and stereo meters, sample peak, estimated true peak, RMS, crest factor, clip counter |
 | **Stereo & Phase** | Goniometer, XY plot, correlation, balance, width, mono compatibility |
+| **Voice Recorder** | Records your microphone as WAV with a live waveform, pause, playback, rename, save, share on phones, and a warning when the mic is silent, too quiet or clipping |
 | **File Player** | Plays local files, waveform overview, clipping scan, speed, loop, file details |
-| **Effects Lab** | 9-band EQ, high-pass, low-pass, band-pass, notch, distortion, compressor, delay, reverb, pan, live response curve |
+| **Effects Lab** | 9-band EQ, high-pass, low-pass, band-pass, notch, distortion, compressor, delay, reverb, pan, live response curve, save a file or recording with the effects applied |
 | **Speaker Test** | Sweeps, single tones, left / right check, in-phase and out-of-phase noise |
 | **Hearing Range** | Informal upper-limit finder and frequency quiz. Not a medical test |
 | **Utilities** | Tuner, metronome, note / wavelength / decibel converters, latency, sample rate and bit depth, clipping detector |
@@ -23,7 +24,7 @@
 
 There is a built-in demo track, so you can try everything without a file or a microphone. Press `?` for keyboard shortcuts and `Esc` to stop all sound.
 
-**Privacy:** the microphone is only requested when you press Microphone, and is released when you leave a page that uses it. Audio is never recorded, stored or uploaded. Settings and presets stay in your browser's local storage.
+**Privacy:** the microphone is only requested when you press Microphone or Record, and is released when you leave a page that uses it. A recording in progress keeps going until you stop it, with a red button on screen the whole time. Nothing is recorded unless you press Record, and nothing is ever uploaded. Settings, presets and recordings stay in your browser on your device.
 
 **Safety:** test tones can damage speakers and hearing. Start quiet. The app warns before a loud tone starts.
 
@@ -53,6 +54,8 @@ After the page has loaded it makes no network requests, so it keeps working offl
 - **System audio** works only in Chrome and Edge on a computer. You must tick "Share audio" each time, and on a Mac it may be limited to a browser tab.
 - **Choosing the output device** works only in Chrome and Edge. Other browsers use the system output.
 - **Microphones:** phones and Bluetooth headsets may filter the sound or lower the sample rate, even with processing turned off.
+- **Remote Desktop:** the microphone of the computer in front of you is only available if the remote connection shares it. It is simpler to open the page on that computer.
+- **Voice recordings** are WAV files of up to 60 minutes, 30 on phones and tablets, and half that in stereo. Browsers can't make MP3 files by themselves. Save the ones you want to keep: clearing site data removes them, and Safari may clear them after a week without a visit. On phones, keep the page open, because switching apps or locking the screen can stop the microphone.
 - **True peak** is an estimate (4× oversampling, ITU-R BS.1770 filter), not a certified measurement.
 - **Latency** figures come from the browser and are estimates. The loopback test is good to about ±10 ms and includes the time through the air.
 - **File formats** depend on the browser. MP3, WAV and AAC/M4A are the safest. Apple Lossless generally plays only in Safari, and Ogg or Opus need a recent Safari.

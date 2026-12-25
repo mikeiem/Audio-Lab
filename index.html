@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AUDIO LAB – Professional Audio Tools for Your Browser</title>
-<meta name="description" content="Spectrum analyzer, oscilloscope, signal generator, music visualizer, meters, effects and speaker tests. One HTML file, runs entirely in your browser.">
+<meta name="description" content="Spectrum analyzer, oscilloscope, signal generator, music visualizer, voice recorder, meters, effects and speaker tests. One HTML file, runs entirely in your browser.">
 <meta name="theme-color" content="#0e0f11">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -196,6 +196,18 @@ kbd{display:inline-block;min-width:24px;text-align:center;padding:2px 7px;border
 .clock{font:600 26px/1 var(--din);font-variant-numeric:tabular-nums} .clock small{color:var(--ink3);font-size:16px;font-weight:500}
 body.dragging::after{content:"Drop audio file to load it";position:fixed;inset:12px;z-index:90;display:grid;place-items:center;border:2px dashed var(--accent);border-radius:12px;background:#000b;color:#fff;font:600 28px/1 var(--din);pointer-events:none}
 
+/* recorder */
+.btn.rec{background:var(--bad-deep);border-color:#d9483d;color:#fff;min-width:124px} .btn.rec:hover{background:#cc3127}
+i.dot,i.sq{display:inline-block;width:13px;height:13px;background:#fff;border-radius:50%;flex:none} i.sq{border-radius:2px}
+.recnow{border-color:#d9483d;font-variant-numeric:tabular-nums} .recnow i.dot{background:var(--bad);width:11px;height:11px;animation:blink 1.4s infinite} .recnow.paused i.dot{animation:none;background:var(--ink3)} @keyframes blink{50%{opacity:.25}}
+.reclevel{position:relative;flex:1 1 120px;min-width:90px;height:22px} .reclevel canvas{position:absolute;inset:0;width:100%;height:100%}
+.recwave{height:210px;touch-action:pan-y}
+.panel-in{display:flex;flex-direction:column;gap:11px}
+.takes{display:flex;flex-direction:column} .takes:empty{display:none}
+.take{display:flex;align-items:center;gap:12px;padding:9px 8px;border-bottom:1px solid var(--line)} .take:last-child{border-bottom:0} .take.on{background:var(--panel2);border-radius:var(--r)}
+.tn{flex:1 1 0;min-width:0} .tn b{display:block;font:600 15px/1.3 var(--din);overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .tn span{color:var(--ink2);font-size:12.5px;font-variant-numeric:tabular-nums}
+.ta{display:flex;align-items:center;gap:4px}
+
 /* visualizer */
 .stage{background:#000;box-shadow:none}
 .stage .hud{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px calc(14px + var(--sar)) calc(12px + var(--sab)) calc(14px + var(--sal));background:linear-gradient(transparent,#000c);transition:opacity .3s;color:#eceae5}
@@ -254,6 +266,7 @@ dialog::backdrop{background:#000a}
   .scrim.open{display:block;position:fixed;inset:0;background:#0009;z-index:55}
   .bottomnav{grid-area:nav;display:flex;background:var(--bg2);border-top:1px solid var(--line);padding:0 var(--sar) var(--sab) var(--sal);z-index:20} .bottomnav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;background:none;color:var(--ink3);font:600 11.5px/1 var(--din);cursor:pointer} .bottomnav button[aria-current=page]{color:var(--accent)} [data-theme=daylight] .bottomnav button[aria-current=page]{color:#8a5a00}
   .status{border-top:0;border-bottom:1px solid var(--line);gap:12px;font-size:12px;padding:0 12px;overflow-x:auto;scrollbar-width:none} .status .opt{display:none}
+  .take{flex-wrap:wrap;gap:8px 12px;padding:12px 4px} .take .ta{flex:1 1 100%;padding-left:56px;gap:6px} .take .ta .btn.sm{min-height:44px;flex:1} .recording .brand b{display:none}
   .topbar{gap:8px;padding-left:10px;padding-right:10px} .brand b{font-size:16px} .brand svg{width:28px} .topbar .hide-s{display:none}
   .tool{padding:12px 12px 20px} .tool-h h1{font-size:21px} .tool-h .sub{display:none} .presetbar{width:100%} .presetbar select{flex:1}
   .cards{grid-template-columns:1fr 1fr;gap:10px} .card .art{height:78px} .cards.sec{grid-template-columns:1fr} .card .tx{padding:10px 12px 12px}
@@ -270,6 +283,7 @@ dialog::backdrop{background:#000a}
   #app{grid-template:"top top" calc(var(--top) + var(--sat)) "side main" minmax(0,1fr) / calc(var(--side) + var(--sal)) minmax(0,1fr)}
   .side{position:static;transform:none;visibility:visible;width:auto;padding-top:6px} .side .nav{justify-content:center} .side .nav span,.side h3{display:none}
   .tool{padding:8px 10px;gap:8px} .tool-h .sub{display:none} .hero .screen{min-height:150px} .split{grid-template-columns:minmax(0,1fr) 250px} .rail.two{grid-template-columns:1fr} .only-p{display:none}
+  .recwave{height:112px;min-height:0}
   .screen.fill{flex:none;min-height:max(190px,calc(100dvh - 160px))!important} .srcbar .mini{display:none}
   .stage:not(.theater) .hud{flex-wrap:nowrap} .stage:not(.theater) .hud select{display:none} .stage:not(.theater) .hud .btn:not(.icon){font-size:0;gap:0;width:44px;padding:0}
 }
@@ -298,11 +312,11 @@ dialog::backdrop{background:#000a}
    Sections:  1 Utilities · 2 Settings store & presets · 3 AudioEngine
               4 Inputs · 5 SignalGenerator · 6 AudioPlayer · 7 Effects
               8 Measurement (meter, FFT, pitch, stereo) · 9 UI kit
-              10 Tools · 11 UIController
+              10 Tools (with VoiceRecorder) · 11 UIController
    ===================================================================== */
 
 /* ============================== 1. UTILITIES ============================== */
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -372,6 +386,7 @@ const SCHEMA = {
     quality: O('auto', 'auto', 'high', 'balanced', 'low'), fps: O('60', '60', '30', 'max'),
     defaultVolume: N(50, 0, 100), startup: T('home', 20), loudWarn: B(true),
   },
+  rec: { ch: O(1, 1, 2) },
   input: { gain: N(0, -24, 30, 0.5), echo: B(false), noise: B(false), agc: B(false) },
   analyzer: {
     view: O('spectrum', 'spectrum', 'spectrogram', 'both'), style: O('curve', 'curve', 'bars'), channel: O('mix', 'mix', 'L', 'R'),
@@ -590,7 +605,17 @@ class LabSine extends AudioWorkletProcessor{
     for(let i=0;i<o.length;i++){o[i]=Math.sin(p);p+=k*(one?f[0]:f[i]);if(p>6.283185307179586)p-=6.283185307179586;else if(p<0)p+=6.283185307179586;}
     this.p=p;return this.on;}
 }
-registerProcessor('lab-sine',LabSine);`;
+registerProcessor('lab-sine',LabSine);
+class LabRec extends AudioWorkletProcessor{
+  constructor(o){super();this.k=o.processorOptions.ch;this.b=new Float32Array(2048*this.k);this.i=0;this.s='go';this.port.onmessage=e=>{this.s=e.data;if(this.s==='end')this.port.postMessage({d:this.b.slice(0,this.i),end:true});};}
+  process(inputs){
+    if(this.s==='end')return false; const a=inputs[0]; if(this.s==='pause'||!a.length)return true;
+    const L=a[0],R=a[1]||L,k=this.k;let i=this.i,b=this.b;
+    for(let j=0;j<L.length;j++){if(k===1)b[i++]=(L[j]+R[j])/2;else{b[i++]=L[j];b[i++]=R[j];}
+      if(i===b.length){this.port.postMessage({d:b},[b.buffer]);b=this.b=new Float32Array(2048*k);i=0;}}
+    this.i=i;return true;}
+}
+registerProcessor('lab-rec',LabRec);`;
 
 class AudioEngine extends Emitter {
   constructor() {
@@ -708,7 +733,7 @@ class AudioInputManager extends Emitter {
     const sys = kind === 'system';
     switch (e.name) {
       case 'NotAllowedError': case 'SecurityError': return sys ? 'Screen or tab sharing was cancelled, so there is no system audio.' : 'Microphone access is blocked. Allow it from the icon beside the address bar (iPhone and iPad: Settings › Apps › Safari › Microphone), then try again.';
-      case 'NotFoundError': case 'OverconstrainedError': return sys ? 'Nothing was available to capture.' : 'No microphone was found. Connect one, or pick a different input.';
+      case 'NotFoundError': case 'OverconstrainedError': return sys ? 'Nothing was available to capture.' : 'No microphone was found. Connect one, or pick a different input. If you are on Remote Desktop, open this page on the computer in front of you.';
       case 'NotReadableError': case 'AbortError': return 'The device is being used by another app, or it stopped responding.';
       default: return `Could not start the input: ${errText(e)}`;
     }
@@ -750,7 +775,7 @@ class AudioInputManager extends Emitter {
     }
   }
   applyGain(now) { if (this.gain && engine.ctx) { const g = db2lin(S.input.gain); now ? this.gain.gain.value = g : this.gain.gain.setTargetAtTime(g, engine.now, 0.02); } }
-  route() { if (!this.gain || !engine.n) return; this.gain.disconnect(); this.gain.connect(this.monitor && this.kind === 'mic' ? engine.n.program : engine.n.inDry); }
+  route() { if (!this.gain || !engine.n) return; this.gain.disconnect(); this.gain.connect(this.monitor && this.kind === 'mic' ? engine.n.program : engine.n.inDry); if (this.tap) this.gain.connect(this.tap); }
   async setMonitor(on) {
     if (on && !(await ui.confirm('Monitor the microphone?', 'You will hear the microphone, through the Effects Lab, on your output. Put on headphones first. With open speakers the sound feeds back into the microphone and can howl loudly.', 'I have headphones on'))) return;
     this.monitor = on; this.route(); this.emit('state');
@@ -995,6 +1020,7 @@ class AudioPlayer extends Emitter {
     try { const p = this.el.play(); await woke; await p; } catch (e) { if (e.name === 'NotAllowedError') ui.toast(`“${this.name}” is ready. Press play to start it.`); else if (e.name !== 'AbortError' && !this.failed) ui.toast(`Playback didn’t start: ${errText(e)}`, 'err'); }
   }
   pause() { this.el?.pause(); }
+  unload() { this.pause(); this.dropElement(); if (this.url) URL.revokeObjectURL(this.url); this.file = this.url = this.info = this.overview = null; this.wantTime = 0; engine.setActive('player', false); this.emit('file'); this.emit('state'); }
   toggle() { this.playing ? this.pause() : this.play(); }
   stop() { if (this.el) { this.el.pause(); this.el.currentTime = 0; } this.emit('state'); }
   seek(t) { t = clamp(t, 0, this.duration || 0); if (this.el) this.el.currentTime = t; else this.wantTime = t; this.emit('state'); }
@@ -1049,15 +1075,15 @@ function encodeWav(chs, sr, g = 1) {
    Compressor → Delay → Reverb → Pan → Trim. The delay's internal feedback is capped at 85 %. */
 class EffectsProcessor extends Emitter {
   constructor() {
-    super(); this.u = null; this.wired = '';
+    super(); this.u = null; this.wired = ''; this.host = engine;
     engine.on('built', () => { this.build(); });
     engine.on('closing', () => { this.u = null; this.wired = ''; });
     store.on('fx', () => { this.apply(); this.wire(); });
   }
   get activeUnits() { const f = S.fx; if (!f.enabled) return []; return [['hp', f.hpOn], ['lp', f.lpOn], ['bp', f.bpOn], ['notch', f.nOn], ['eq', f.eqOn && f.eq.some(g => g !== 0)], ['dist', f.distOn], ['comp', f.compOn], ['dly', f.dlyOn], ['rev', f.revOn], ['pan', f.panOn]].filter(x => x[1]).map(x => x[0]); }
   build() {
-    const c = engine.ctx, u = this.u = {}, G = v => { const g = c.createGain(); g.gain.value = v; return g; };
-    this.trim = G(1); this.duck = G(1); engine.n.program.disconnect(); this.trim.connect(this.duck); this.duck.connect(engine.n.fxOut);
+    const { ctx: c, n: hn } = this.host, u = this.u = {}, G = v => { const g = c.createGain(); g.gain.value = v; return g; };
+    this.trim = G(1); this.duck = G(1); hn.program.disconnect(); this.trim.connect(this.duck); this.duck.connect(hn.fxOut);
     const bq = t => { const b = c.createBiquadFilter(); b.type = t; return { in: b, out: b, node: b }; };
     u.hp = bq('highpass'); u.lp = bq('lowpass'); u.bp = bq('bandpass'); u.notch = bq('notch');
     const eq = EQ_BANDS.map(f => { const b = c.createBiquadFilter(); b.type = 'peaking'; b.frequency.value = Math.min(f, c.sampleRate / 2 - 100); b.Q.value = 1.3; return b; }); eq.forEach((b, i) => i && eq[i - 1].connect(b)); u.eq = { in: eq[0], out: eq[8], bands: eq };
@@ -1075,7 +1101,7 @@ class EffectsProcessor extends Emitter {
     return b;
   }
   apply(first) {
-    const u = this.u; if (!u) return; const f = S.fx, c = engine.ctx, t = c.currentTime, ny = c.sampleRate / 2 - 50, to = (p, v) => first ? (p.value = v) : p.setTargetAtTime(v, t, 0.015);
+    const u = this.u; if (!u) return; const f = S.fx, c = this.host.ctx, t = c.currentTime, ny = c.sampleRate / 2 - 50, to = (p, v) => first ? (p.value = v) : p.setTargetAtTime(v, t, 0.015);
     for (const [k, a, q] of [['hp', f.hpFreq, f.hpQ], ['lp', f.lpFreq, f.lpQ], ['bp', f.bpFreq, f.bpQ], ['notch', f.nFreq, f.nQ]]) { to(u[k].node.frequency, Math.min(a, ny)); to(u[k].node.Q, q); }
     u.eq.bands.forEach((b, i) => to(b.gain, f.eq[i]));
     if (u.dist.k !== f.distDrive) { u.dist.k = f.distDrive; const n = 2049, a = new Float32Array(n), k = f.distDrive, m = Math.tanh(k); for (let i = 0; i < n; i++) a[i] = Math.tanh(k * (i / 1024 - 1)) / m; u.dist.shaper.curve = a; }
@@ -1088,9 +1114,20 @@ class EffectsProcessor extends Emitter {
   }
   wire(first) {
     if (!this.u) return; const list = this.activeUnits, key = list.join(); if (key === this.wired && !first) return; this.wired = key;
-    const go = () => { if (!this.u || this.wired !== key) return; const n = engine.n; n.program.disconnect(); for (const k in this.u) this.u[k].out.disconnect(); let p = n.program; for (const k of list) { p.connect(this.u[k].in); p = this.u[k].out; } p.connect(this.trim); };
+    const go = () => { if (!this.u || this.wired !== key) return; const n = this.host.n; n.program.disconnect(); for (const k in this.u) this.u[k].out.disconnect(); let p = n.program; for (const k of list) { p.connect(this.u[k].in); p = this.u[k].out; } p.connect(this.trim); };
     if (first || !engine.running) { go(); } else { const g = this.duck.gain, t = engine.now; g.cancelScheduledValues(t); g.setTargetAtTime(0, t, 0.004); setTimeout(() => { go(); if (this.u) { const x = engine.now; g.cancelScheduledValues(x); g.setTargetAtTime(1, x, 0.006); } }, 25); }
     this.emit('wired'); engine.emit('state');
+  }
+  /** Render a whole file through a second copy of the chain, faster than real time. Returns { data: WAV bytes, lowered: dB }. */
+  async render(file) {
+    const f = S.fx, OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext, ab = await file.arrayBuffer(), rate = clamp(readAudioHeader(ab).rate || engine.sr || 48000, 8000, 96000);
+    const buf = await new OAC(1, 1, rate).decodeAudioData(ab), a = this.activeUnits;
+    const tail = Math.min(12, (a.includes('rev') ? f.revTime + f.revPre / 1000 : 0) + (a.includes('dly') ? f.dlyTime / 1000 * Math.ceil(1 + (f.dlyFb > 1 ? Math.log(0.002) / Math.log(f.dlyFb / 100) : 0)) : 0));
+    const c = new OAC(2, buf.length + Math.ceil(tail * rate), rate), program = c.createGain(), p = Object.create(EffectsProcessor.prototype);
+    Object.assign(p, { _l: {}, u: null, wired: '', host: { ctx: c, n: { program, fxOut: c.destination } } }); p.build();
+    const s = c.createBufferSource(); s.buffer = buf; s.connect(program); s.start();
+    const o = await c.startRendering(), L = o.getChannelData(0), R = o.getChannelData(1); let pk = 0, same = true; for (let i = 0; i < L.length; i++) { const x = Math.abs(L[i]), y = Math.abs(R[i]); if (x > pk) pk = x; if (y > pk) pk = y; if (same && Math.abs(L[i] - R[i]) > 1e-6) same = false; }
+    const g = pk > 0.999 ? 0.98 / pk : 1; return { data: encodeWav(same ? [L] : [L, R], rate, g), lowered: -lin2db(g) };
   }
   get reduction() { const r = this.u?.comp.node.reduction; return typeof r === 'number' ? r : r?.value ?? 0; }
   /** Combined magnitude (dB) of all active filters at the given frequencies, from the live nodes. */
@@ -1223,6 +1260,7 @@ const Wave = {
 
 /* ============================== 9. UI KIT ============================== */
 const ICONS = {
+  rec: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor"/>', save: '<path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M4 19h16"/>', share: '<path d="M12 15V4M8 7.500 12 3.500l4 4M7 11H5v9h14v-9h-2"/>',
   home: '<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>', analyzer: '<path d="M4 20V9M8 20V5M12 20v-9M16 20V8M20 20v-5"/>', scope: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M6 12c1.500-5 3-5 4.500 0s3 5 4.500 0c.7-2.300 1.500-3.500 3-3.500"/>',
   gen: '<path d="M2 12h3V6h5v12h5V6h5v6h2"/>', viz: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>', meters: '<path d="M4 17a8.500 8.500 0 1 1 16 0"/><path d="m12 15 4-6"/><circle cx="12" cy="16" r="1.200"/>',
   player: '<path d="M9 18V6l10-2v11"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/>', fx: '<path d="M5 4v6M5 14v6M12 4v2M12 10v10M19 4v9M19 17v3"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="8" r="2"/><circle cx="19" cy="15" r="2"/>', stereo: '<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>',
@@ -1298,7 +1336,12 @@ const ui = {
   confirm(title, text, ok = 'OK', { danger } = {}) { return this.dialog(title, done => [el('p', {}, text), el('div', { class: 'row' }, this.btn('Cancel', () => done(false)), el('button', { type: 'button', class: 'btn ' + (danger ? 'stop' : 'pri'), onclick: () => done(true), 'data-focus': !danger }, ok))]).then(Boolean); },
   prompt(title, value = '', ok = 'Save') { return this.dialog(title, done => { const i = el('input', { type: 'text', maxlength: 60, value, 'data-focus': true, 'aria-label': title, style: 'width:100%' }); const go = () => i.value.trim() && done(i.value.trim()); i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }); setTimeout(() => i.select?.(), 30); return [i, el('div', { class: 'row' }, this.btn('Cancel', () => done(null)), this.btn(ok, go, { cls: 'pri' }))]; }); },
   pickFile() { $('#filepick').click(); },
-  download(name, text, type = 'application/json') { const u = URL.createObjectURL(new Blob([text], { type })), a = el('a', { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); },
+  download(name, text, type = 'application/json') { const u = URL.createObjectURL(new Blob([text], { type })), a = el('a', { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); },
+  /** Choice of default microphone, kept in step with the settings and the list of devices. */
+  micSelect(label) {
+    const s = el('select', { 'aria-label': label, style: 'max-width:100%' }), fill = () => { s.replaceChildren(el('option', { value: 'default' }, 'System default'), ...input.inputs.filter(d => d.label && d.deviceId !== 'default' && d.deviceId !== 'communications').map(d => el('option', { value: d.deviceId }, d.label))); s.value = S.app.inputDevice; if (s.selectedIndex < 0) { s.append(el('option', { value: S.app.inputDevice }, 'Saved microphone')); s.value = S.app.inputDevice; } };
+    s.addEventListener('change', () => store.set('app', 'inputDevice', s.value)); input.on('devices', fill); this.bind('app', 'inputDevice', fill); return s;
+  },
   /** Preset picker + Save + Reset for one section. */
   presetBar(sec) {
     const s = el('select', { 'aria-label': PRESET_SECTIONS[sec] + ' presets' });
@@ -1373,7 +1416,7 @@ const NOSIG = () => emptyMsg('No signal', 'Pick a source above: microphone, syst
 /** Row of input choices shared by every measuring tool (one instance, moved between pages). */
 class SourceBar {
   constructor() {
-    this.mic = ui.btn('Microphone', () => input.kind === 'mic' ? input.stop() : input.start('mic'), { icon: 'mic', tip: 'Measure a live microphone. Your browser asks for permission the first time. It is never played back or recorded.' });
+    this.mic = ui.btn('Microphone', () => input.kind === 'mic' ? input.stop() : input.start('mic'), { icon: 'mic', tip: 'Measure a live microphone. Your browser asks for permission the first time. It isn’t played back, and nothing is recorded unless you use the Voice Recorder.' });
     this.sys = ui.btn('System audio', () => input.kind === 'system' ? input.stop() : input.start('system'), { icon: 'system', tip: 'Measure sound from a browser tab or your whole computer. Tick “Share audio” in the box that opens. Works in Chrome and Edge on a computer.' });
     this.file = ui.btn('Open file', () => player.file ? player.toggle() : ui.pickFile(), { icon: 'file', tip: 'Play an audio file from this device. Nothing is uploaded.' });
     this.demo = ui.btn('Demo track', () => app.playDemo(), { icon: 'player', tip: 'A short stereo track made on the spot in your browser, handy for trying the tools' });
@@ -1390,8 +1433,9 @@ class SourceBar {
     set(this.file, player.playing, player.file ? (player.playing ? 'pause' : 'play') : 'file', player.file ? nm : 'Open file');
     set(this.gen, generator.playing, generator.playing ? 'stop' : 'gen', generator.playing ? 'Generator on' : 'Generator'); this.demo.hidden = !!player.file; const mk = !!app?.rendering; this.demo.disabled = mk; set(this.demo, false, 'player', mk ? 'Composing…' : 'Demo track');
   }
-  frame() {
-    const d = this.disp; if (!d.fit()) return; const g = d.g, w = d.w, h = d.h; d.clear();
+  frame() { this.level(this.disp); }
+  level(d) {
+    if (!d.fit()) return; const g = d.g, w = d.w, h = d.h; d.clear();
     for (let c = 0; c < 2; c++) { const y = c ? h / 2 + 1 : 1, hh = h / 2 - 2, x = v => clamp((v + 60) / 60, 0, 1) * w; g.fillStyle = 'rgba(128,134,142,.22)'; g.fillRect(0, y, w, hh); const v = x(meter.disp[c]); g.fillStyle = meter.disp[c] > -3 ? '#ff5a4f' : c ? S.scope.colorR : S.scope.colorL; g.fillRect(0, y, v, hh); const k = x(meter.hold[c]); if (k > 1) { g.fillStyle = TXT2; g.fillRect(k - 2, y, 2, hh); } }
   }
 }
@@ -1759,6 +1803,157 @@ class VisualizerTool extends Tool {
   }
 }
 
+/* ---------- Voice Recorder ---------- */
+/** Small on-device library for recordings (IndexedDB). If the browser refuses, recordings last until the page closes. */
+const TakeStore = {
+  db: null, ok: false,
+  open() { return this.opening ||= new Promise(res => { try { const r = indexedDB.open('audiolab', 1); r.onupgradeneeded = () => r.result.createObjectStore('takes', { keyPath: 'id' }); r.onsuccess = () => { this.db = r.result; this.ok = true; this.db.onversionchange = () => { this.db.close(); this.ok = false; }; res(true); }; r.onerror = r.onblocked = () => res(false); } catch { res(false); } }); },
+  async run(mode, fn) { if (!(await this.open()) || !this.ok) throw new Error('Storage is not available'); return new Promise((res, rej) => { const t = this.db.transaction('takes', mode), q = fn(t.objectStore('takes')); t.oncomplete = () => res(q.result); t.onerror = t.onabort = () => rej(t.error || new Error('Storage error')); }); },
+  all() { return this.run('readonly', s => s.getAll()); },
+  put({ id, name, date, dur, sr, ch, peak, ov, blob }) { return this.run('readwrite', s => s.put({ id, name, date, dur, sr, ch, peak, ov, blob })); },
+  del(id) { return this.run('readwrite', s => s.delete(id)); },
+};
+
+/** Records the live microphone as 16-bit WAV. Taps the input after its gain, so it holds exactly what the meters show. */
+class VoiceRecorder extends Emitter {
+  static STEP = 256;                      // samples per waveform point
+  constructor() {
+    super(); this.state = 'idle'; this.takes = []; this.reset();
+    input.on('state', () => { if ((this.state === 'rec' || this.state === 'pause') && input.state !== 'live') this.finish(); });
+    addEventListener('beforeunload', e => { if (this.busy || this.takes.some(t => t.mem && !t.saved)) { e.preventDefault(); e.returnValue = ''; } });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && this.busy) this.wake(); });
+    this.loaded = TakeStore.all().then(a => { this.takes.push(...a.sort((x, y) => y.date - x.date).map(t => this.dress(t))); this.emit('takes'); }).catch(() => {});
+  }
+  get busy() { return this.state !== 'idle'; }
+  get time() { return this.sr ? this.frames / this.sr : 0; }
+  get limit() { return (IS_TOUCH ? 1800 : 3600) / (this.busy ? this.ch : S.rec.ch); }
+  reset() { this.parts = []; this.pend = []; this.pendN = 0; this.bytes = 0; this.frames = 0; this.mn = []; this.mx = []; this.peak = 0; this.recent = []; this.clipAt = -9; }
+  static fileName(n) { return n.replace(/[\\/:*?"<>|\x00-\x1f]/g, '-').replace(/^\.+|[. ]+$/g, '') || 'Recording'; }
+  dress(t) { t.file = new File([t.blob], VoiceRecorder.fileName(t.name) + '.wav', { type: 'audio/wav' }); return t; }
+  set(s) { this.state = s; this.emit('state'); }
+  async wake() { try { this.lock = await navigator.wakeLock?.request('screen'); if (!this.busy) this.unlock(); } catch { /* optional */ } }
+  unlock() { this.lock?.release?.().catch(() => {}); this.lock = null; }
+
+  async start() {
+    if (this.busy) return; player.pause(); this.set('wait');
+    this.own = !(input.state === 'live' && input.kind === 'mic');
+    if ((this.own && !(await input.start('mic'))) || input.state !== 'live') { this.set('idle'); return; }
+    this.reset(); this.sr = engine.sr; this.ch = S.rec.ch;
+    const c = engine.ctx; let n;
+    if (engine.worklet) { n = new AudioWorkletNode(c, 'lab-rec', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 2, channelCountMode: 'explicit', processorOptions: { ch: this.ch } }); n.port.onmessage = e => { if (n !== this.node) return; if (e.data.d) this.push(e.data.d); if (e.data.end) this.ended?.(); }; }
+    else { n = c.createScriptProcessor(4096, 2, 1); n.onaudioprocess = e => { if (this.state !== 'rec' || n !== this.node) return; const l = e.inputBuffer.getChannelData(0), r = e.inputBuffer.getChannelData(1), k = this.ch, d = new Float32Array(l.length * k); for (let i = 0; i < l.length; i++) if (k === 1) d[i] = (l[i] + r[i]) / 2; else { d[2 * i] = l[i]; d[2 * i + 1] = r[i]; } this.push(d); }; }
+    this.node = input.tap = n; n.connect(engine.n.sink); input.route();
+    this.set('rec'); engine.setActive('rec', true, 'Recording', 'in'); this.wake();
+  }
+  /** One block of interleaved samples from the audio thread. */
+  push(d) {
+    if (this.state === 'idle') return; const k = this.ch, N = d.length / k, q = new Int16Array(d.length), ST = VoiceRecorder.STEP; let pk = 0;
+    for (let a = 0; a < N; a += ST) { let lo = 0, hi = 0; for (let i = a * k, z = Math.min(N, a + ST) * k; i < z; i++) { const s = d[i]; if (s < lo) lo = s; if (s > hi) hi = s; q[i] = Math.round(clamp(s, -1, 1) * 32767); } this.mn.push(lo); this.mx.push(hi); pk = Math.max(pk, hi, -lo); }
+    this.pend.push(q); this.pendN += q.length; this.bytes += q.byteLength; this.frames += N; this.peak = Math.max(this.peak, pk);
+    if (pk >= 0.999) this.clipAt = this.time; this.recent.push(pk); if (this.recent.length > 3 * this.sr / N) this.recent.shift();
+    if (this.pendN > this.sr * k * 10) this.pack();          // hand finished audio to a Blob, which the browser can move out of memory
+    if (this.time >= this.limit && this.state === 'rec') { this.finish(); ui.toast('That is the longest recording this app makes, so it stopped and kept it.'); }
+  }
+  pack() { if (this.pend.length) this.parts.push(new Blob(this.pend)); this.pend = []; this.pendN = 0; }
+  pause() {
+    if (this.state === 'rec') { this.node.port?.postMessage('pause'); this.set('pause'); } else if (this.state === 'pause') { this.node.port?.postMessage('go'); this.recent = []; this.set('rec'); }
+  }
+  async finish() {
+    if (this.state !== 'rec' && this.state !== 'pause') return; this.set('saving');
+    const n = this.node;
+    if (n.port) { await new Promise(r => { this.ended = r; n.port.postMessage('end'); setTimeout(r, 400); }); n.port.onmessage = null; } else n.onaudioprocess = null;
+    this.node = input.tap = null; try { n.disconnect(); } catch { /* engine closed */ }
+    engine.setActive('rec', false); this.unlock(); this.pack();
+    if (this.own || !(app.cur.source || app.cur.mic)) input.stop();
+    let t = null;
+    if (this.time >= 0.1) {
+      const h = new DataView(encodeWav(Array(this.ch).fill([]), this.sr)); h.setUint32(4, 36 + this.bytes, true); h.setUint32(40, this.bytes, true);
+      const D = new Date(), z = x => String(x).padStart(2, '0'), base = `Voice ${D.getFullYear()}-${z(D.getMonth() + 1)}-${z(D.getDate())} ${z(D.getHours())}.${z(D.getMinutes())}.${z(D.getSeconds())}`;
+      t = this.dress({ id: D.getTime() + '-' + Math.random().toString(36).slice(2, 8), name: base, date: D.getTime(), dur: this.time, sr: this.sr, ch: this.ch, peak: this.peak, ov: this.overview(), blob: new Blob([h.buffer, ...this.parts], { type: 'audio/wav' }) });
+      this.takes.unshift(t);
+      try { await TakeStore.put(t); } catch { t.mem = true; }
+    }
+    this.reset(); this.set('idle'); this.emit('takes', t);
+    if (!t) ui.toast('Nothing was recorded. Hold on a moment longer before stopping.', 'err'); else if (t.mem) ui.toast('This browser could not store the recording, so it disappears when you close the page. Press Save to keep it.', 'err'); else ui.toast(`Recorded ${fmtTime(t.dur)}`, 'ok');
+  }
+  overview() { const m = this.mn.length, n = Math.min(1600, m), mn = new Float32Array(n), mx = new Float32Array(n); for (let b = 0; b < n; b++) for (let i = Math.floor(b * m / n), z = Math.max(i + 1, Math.floor((b + 1) * m / n)); i < z; i++) { mn[b] = Math.min(mn[b], this.mn[i]); mx[b] = Math.max(mx[b], this.mx[i]); } return { n, mn, mx }; }
+  /** Plain advice when the level looks wrong. */
+  get advice() {
+    if (this.state !== 'rec') return ''; const p = lin2db(Math.max(0, ...this.recent));
+    if (this.time - this.clipAt < 2.5) return 'Too loud: the sound is clipping. Move back or lower the input gain.';
+    if (this.time < 2.5) return '';
+    if (p < -90) return 'No sound at all is reaching the microphone. Check that it isn’t muted, and that the right one is picked. On Remote Desktop, open this page on the computer in front of you.';
+    return p < -42 ? 'Very quiet. Move closer or raise the input gain.' : '';
+  }
+  async rename(t, name) { t.name = name; const was = player.file === t.file; this.dress(t); if (was) { player.file = t.file; player.emit('file'); player.emit('state'); } this.emit('takes'); if (!t.mem) await TakeStore.put(t).catch(() => ui.toast('The new name could not be stored.', 'err')); }
+  async remove(t) { if (player.file === t.file) player.unload(); this.takes = this.takes.filter(x => x !== t); this.emit('takes'); if (!t.mem) await TakeStore.del(t.id).catch(() => ui.toast('The recording could not be removed from storage.', 'err')); }
+}
+const recorder = new VoiceRecorder();
+
+class RecorderTool extends Tool {
+  primary() { recorder.busy ? recorder.finish() : recorder.start(); }
+  freeze() { recorder.pause(); }
+  build(root) {
+    this.sel = null;
+    this.wave = el('div', { class: 'screen recwave' }); this.d = new Display(this.wave, 'Waveform of the recording'); this.empty = el('div', { class: 'empty' }, el('b', {}, 'Ready to record'), el('p', {}, 'Press Record and start talking. Your voice appears here as you speak.')); this.wave.append(this.empty);
+    const at = e => { const t = this.sel; if (recorder.busy || !t) return; const r = this.wave.getBoundingClientRect(), x = clamp((e.clientX - r.left) / r.width, 0, 1) * t.dur; if (player.file !== t.file) player.load(t.file); player.seek(x); if (!player.el.duration) player.el.addEventListener('loadedmetadata', () => player.seek(x), { once: true }); };
+    this.wave.addEventListener('click', at);
+    this.title = el('h2', { style: 'font-size:17px;flex:1 1 180px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', role: 'status' }); this.ct = document.createTextNode('0:00'); this.dt = el('small');
+    this.recB = ui.btn('Record', () => this.primary(), { cls: 'big rec' }); this.pauB = ui.btn('Pause', () => recorder.pause(), { icon: 'pause', cls: 'big' }); this.playB = ui.btn('Play', () => this.play(this.sel), { icon: 'play', cls: 'big' });
+    const mini = el('div', { class: 'mini reclevel', 'aria-hidden': true }); this.md = new Display(mini, 'Microphone level');
+    this.hint = el('p', { class: 'note', role: 'status', style: 'min-height:20px' });
+    this.list = el('div', { class: 'takes' }); this.none = el('p', {}, 'Nothing here yet. Your recordings are listed here, newest first.');
+    this.where = el('p');
+    this.dev = ui.micSelect('Microphone to record'); this.lockable = el('div', { class: 'panel-in' }, el('div', { class: 'ctl' }, ui.label('Microphone', 'Names appear after you have allowed the microphone once.'), this.dev), ui.seg('rec', 'ch', { label: 'Channels', tip: 'Mono is right for one voice and makes files half the size. Stereo only helps with a stereo microphone.', options: [[1, 'Mono'], [2, 'Stereo']] }), ui.toggle('input', 'noise', { label: 'Reduce background noise', tip: 'Good for speech, bad for music. Also changes what the measuring tools see, so turn it off again before measuring.' }), ui.toggle('input', 'agc', { label: 'Level out my voice', tip: 'Automatic gain: lifts quiet speech and tames loud speech. Also changes what the measuring tools see.' }), ui.toggle('input', 'echo', { label: 'Remove echo', tip: 'Helps when speakers are playing nearby. Also changes what the measuring tools see.' }));
+    root.append(el('div', { class: 'split' }, el('div', { class: 'view' },
+      el('section', { class: 'panel' }, el('div', { class: 'panel-b flat' }, el('div', { class: 'row' }, this.title, el('div', { class: 'clock' }, this.ct, this.dt)), this.wave, el('div', { class: 'transport' }, this.recB, this.pauB, this.playB, mini), this.hint)),
+      ui.panel('Your recordings', [this.none, this.list, this.where])),
+      el('div', { class: 'rail two' }, ui.panel('Microphone', [ui.slider('input', 'gain', { label: 'Input gain', tip: 'Raise it if your voice looks small, lower it if it clips. It also applies to the measuring tools, so put it back to 0 dB for measurements.', fmt: v => fmtDb(v) + ' dB' }), this.lockable]),
+        ui.panel('Good to know', [el('p', {}, 'Recording carries on while you look at other pages, so you can watch your voice on the Oscilloscope or Analyzer. The red button at the top brings you back.'), el('p', {}, 'Recordings are WAV files, about 5.5 MB a minute in mono, and never leave this device unless you save or share them.'), el('p', {}, 'Ask before you record other people. In many places the law requires it.')], { small: false }))));
+    recorder.on('state', () => this.sync()); recorder.on('takes', t => { if (t) { this.sel = t; player.load(t.file); } if (!recorder.takes.includes(this.sel)) this.sel = recorder.takes[0] || null; this.fill(); this.sync(); });
+    player.on('state', () => this.sync()); player.on('file', () => { const t = recorder.takes.find(x => x.file === player.file); if (t) this.sel = t; this.sync(); }); engine.on('active', () => this.sync());
+    this.sel = recorder.takes.find(t => t.file === player.file) || recorder.takes[0] || null; this.fill(); this.sync();
+  }
+  play(t) { if (!t) return; if (player.file === t.file) return player.toggle(); player.load(t.file); player.play(); }
+  save(t) { ui.download(t.file.name, t.file, 'audio/wav'); t.saved = true; ui.toast(`Saved “${t.file.name}” to your downloads`, 'ok'); }
+  fill() {
+    const T = recorder.takes; this.none.hidden = T.length > 0; this.where.hidden = !T.length;
+    this.where.textContent = T.some(t => t.mem) ? 'This browser isn’t letting the app store recordings, so save the ones you want before you close the page.' : 'Kept in this browser on this device only. Clearing site data removes them, and Safari may clear them after a week without a visit, so press Save for anything you want to keep.';
+    this.rows = T.map(t => {
+      const pb = ui.btn('', () => this.play(t), { cls: 'icon' }), ib = (ic, aria, fn) => ui.btn('', fn, { icon: ic, cls: 'icon ghost', aria: `${aria} ${t.name}`, tip: aria });
+      const canShare = IS_TOUCH && navigator.canShare?.({ files: [t.file] });
+      const row = el('div', { class: 'take' }, pb, el('div', { class: 'tn' }, el('b', {}, t.name), el('span', {}, `${fmtTime(t.dur)} · ${fmtBytes(t.blob.size)} · peak ${fmtLevel(lin2db(t.peak))} dBFS`)),
+        el('div', { class: 'ta' }, ui.btn('Save', () => this.save(t), { icon: 'save', cls: 'sm', aria: `Save ${t.name}` }), canShare && ib('share', 'Share', () => navigator.share({ files: [t.file] }).catch(e => { if (e.name !== 'AbortError') ui.toast('Sharing didn’t work: ' + errText(e), 'err'); })), ib('fx', 'Open in Effects Lab', () => { if (recorder.busy) return ui.toast('Stop the recording first.'); if (player.file !== t.file) player.load(t.file); app.go('fx'); ui.toast('Pick effects and press play to hear them. “Save with effects” keeps the result.'); }), ib('edit', 'Rename', async () => { const n = await ui.prompt('Rename recording', t.name, 'Rename'); if (n) recorder.rename(t, n); }), ib('trash', 'Delete', async () => { if (await ui.confirm('Delete this recording?', `“${t.name}” (${fmtTime(t.dur)}) is removed from this browser. This can’t be undone.`, 'Delete', { danger: true })) recorder.remove(t); })));
+      return { t, row, pb };
+    });
+    this.list.replaceChildren(...this.rows.map(r => r.row));
+  }
+  sync() {
+    const s = recorder.state, b = recorder.busy, live = s === 'rec' || s === 'pause', t = this.sel, mine = t && player.file === t.file, on = mine && player.playing;
+    this.recB.replaceChildren(el('i', { class: live ? 'sq' : 'dot' }), live ? 'Stop' : s === 'wait' ? 'Waiting…' : s === 'saving' ? 'Saving…' : 'Record'); this.recB.disabled = s === 'wait' || s === 'saving'; this.recB.classList.toggle('going', s === 'rec');
+    this.pauB.hidden = !live; this.pauB.replaceChildren(icon(s === 'pause' ? 'mic' : 'pause'), s === 'pause' ? 'Continue' : 'Pause');
+    this.playB.hidden = b || !t; this.playB.replaceChildren(icon(on ? 'pause' : 'play'), on ? 'Pause' : 'Play');
+    this.title.textContent = s === 'wait' ? 'Waiting for the microphone…' : s === 'rec' ? 'Recording' : s === 'pause' ? 'Paused' : s === 'saving' ? 'Saving…' : t ? t.name : 'New recording';
+    this.empty.hidden = live || s === 'saving' || !!t; this.wave.style.cursor = !b && t ? 'pointer' : ''; this.lockable.inert = b; this.lockable.style.opacity = b ? .5 : '';
+    for (const r of this.rows || []) { const p = r.t.file === player.file && player.playing; r.row.classList.toggle('on', r.t === t && !b); r.pb.disabled = b; r.pb.replaceChildren(icon(p ? 'pause' : 'play')); r.pb.setAttribute('aria-label', (p ? 'Pause ' : 'Play ') + r.t.name); }
+  }
+  frame() {
+    const R = recorder, live = R.busy && R.state !== 'wait', t = this.sel, mine = t && player.file === t.file, pos = mine ? player.time : 0;
+    const a = fmtTime(live ? R.time : t && !R.busy ? pos : 0), z = live ? '' : t && !R.busy ? ' / ' + fmtTime(t.dur) : ''; if (this.ct.data !== a) this.ct.data = a; if (this.dt.textContent !== z) this.dt.textContent = z;
+    const h0 = R.advice || (!R.busy && fx.activeUnits.length && t ? 'Effects are on, so playback sounds different from the saved recording. Turn them off in the Effects Lab.' : ''); if (this.hint.textContent !== h0) { this.hint.textContent = h0; this.hint.style.color = R.advice ? 'var(--warn)' : ''; }
+    app.sourceBar.level(this.md);
+    const d = this.d; if (!d.fit()) return; const g = d.g, w = d.w, h = d.h, mid = h / 2, A = h / 2 - 16, y = v => Math.sign(v) * Math.pow(Math.min(1, Math.abs(v)), .6) * A; d.clear('#08090b'); g.fillStyle = GRID; g.fillRect(0, mid, w, 1);
+    if (live) {                                   // newest sound at the right edge
+      const K = 8, bw = 4, n = Math.ceil(R.mn.length / K), secPx = R.sr / (VoiceRecorder.STEP * K) * bw; g.font = FONT(12); g.textAlign = 'left';
+      for (let s = Math.max(0, Math.ceil((n * bw - w) / secPx)); s * secPx <= n * bw; s++) { const x = w - n * bw + s * secPx; g.fillStyle = GRID; g.fillRect(x, 0, 1, h); if (s % (w > 500 ? 1 : 2) === 0) { g.fillStyle = TXT; g.fillText(fmtTime(s), x + 4, h - 5); } }
+      for (let j = n - 1, x = w - bw; j >= 0 && x > -bw; j--, x -= bw) { let lo = 0, hi = 0; for (let i = j * K; i < j * K + K && i < R.mn.length; i++) { lo = Math.min(lo, R.mn[i]); hi = Math.max(hi, R.mx[i]); } g.fillStyle = hi >= .999 || lo <= -.999 ? '#ff5a4f' : R.state === 'pause' ? '#6b737c' : S.scope.colorL; g.fillRect(x, mid - y(hi), bw - 1.5, Math.max(1.5, y(hi) - y(lo))); }
+    } else if (t && !R.busy) {
+      d.layer('take', [w, h, t.id, S.scope.colorL].join(), g => { const o = t.ov; for (let x = 0; x < w; x++) { let lo = 0, hi = 0; for (let i = Math.floor(x * o.n / w), z = Math.max(i + 1, Math.floor((x + 1) * o.n / w)); i < z && i < o.n; i++) { lo = Math.min(lo, o.mn[i]); hi = Math.max(hi, o.mx[i]); } g.fillStyle = hi >= .999 || lo <= -.999 ? '#ff5a4f' : S.scope.colorL; g.fillRect(x, mid - y(hi), 1, Math.max(1, y(hi) - y(lo))); } });
+      if (pos > 0) { const x = pos / t.dur * w; g.fillStyle = 'rgba(8,9,11,.62)'; g.fillRect(x, 0, w, h); g.fillStyle = '#fff'; g.fillRect(clamp(x - 1, 0, w - 2), 0, 2, h); }
+    }
+  }
+}
+
 /* ---------- Meters ---------- */
 const zone = db => db > -3 ? '#ff5a4f' : db > -12 ? '#f0b232' : '#4cc38a';     // color always backed by the printed scale
 class MetersTool extends Tool {
@@ -1797,6 +1992,14 @@ class MetersTool extends Tool {
 
 /* ---------- Effects Lab ---------- */
 class EffectsTool extends Tool {
+  async saveFx() {
+    const f = player.file, max = IS_TOUCH ? 5 : 15; if (!f) return ui.toast('Load a file or a recording first.');
+    if (player.duration > max * 60) return ui.toast(`Files longer than ${max} minutes are too big to process here.`, 'err');
+    this.saving = true; this.saveSync();
+    try { const r = await fx.render(f), n = f.name.replace(/\.[^.]+$/, '') + ' (effects).wav'; ui.download(n, r.data, 'audio/wav'); ui.toast(`Saved “${n}”` + (r.lowered > .05 ? `, turned down ${r.lowered.toFixed(1)} dB so it doesn’t clip` : ''), 'ok'); } catch (e) { ui.toast('That file could not be processed: ' + errText(e), 'err'); }
+    this.saving = false; this.saveSync();
+  }
+  saveSync() { this.saveB.disabled = this.saving || !player.file; this.saveB.lastChild.data = this.saving ? 'Working…' : 'Save with effects'; }
   build(root) {
     const F = 'fx', hz = v => v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 1 : 2) + ' kHz' : Math.round(v) + ' Hz', pc = v => Math.round(v) + ' %', db = v => fmtDb(v) + ' dB', ms = v => Math.round(v) + ' ms';
     this.box = el('div', { class: 'screen', style: 'height:270px' }); this.d = new Display(this.box, 'Frequency response of the active filters, over the live output spectrum', { big: true }); this.sp = new Float32Array(2048); this.freqs = null;
@@ -1810,9 +2013,9 @@ class EffectsTool extends Tool {
       el('div', { class: 'fxgrid' },
         unit('High-pass filter', 'hpOn', [K('hpFreq', 'Cutoff', hz, 'Removes everything below this.'), K('hpQ', 'Resonance', db)]), unit('Low-pass filter', 'lpOn', [K('lpFreq', 'Cutoff', hz, 'Removes everything above this.'), K('lpQ', 'Resonance', db)]), unit('Band-pass filter', 'bpOn', [K('bpFreq', 'Center', hz, 'Keeps only the area around this frequency.'), K('bpQ', 'Q', v => v.toFixed(1), 'Higher is narrower.')]), unit('Notch filter', 'nOn', [K('nFreq', 'Center', hz, 'Cuts out a thin slice, such as mains hum.'), K('nQ', 'Q', v => v.toFixed(1), 'Higher is narrower.')]),
         unit('Distortion', 'distOn', [K('distDrive', 'Drive', v => v.toFixed(1)), K('distMix', 'Mix', pc)]), unit('Compressor', 'compOn', [K('compThr', 'Threshold', v => fmtDb(v, 0) + ' dB'), K('compRatio', 'Ratio', v => v.toFixed(1) + ':1'), K('compAtk', 'Attack', ms), K('compRel', 'Release', ms)], this.gr), unit('Delay', 'dlyOn', [K('dlyTime', 'Time', ms), K('dlyFb', 'Feedback', pc, 'Capped at 85 % so repeats always die away.'), K('dlyMix', 'Mix', pc)]), unit('Reverb', 'revOn', [K('revTime', 'Decay', v => v.toFixed(1) + ' s'), K('revPre', 'Pre-delay', ms), K('revMix', 'Mix', pc)]), unit('Stereo pan', 'panOn', [K('pan', 'Position', v => v === 0 ? 'Center' : (v < 0 ? 'L ' : 'R ') + Math.abs(v) + ' %')]))),
-      el('div', { class: 'rail two' }, ui.panel('Chain', [ui.toggle(F, 'enabled', { label: 'Effects on', tip: 'Turn off to compare with the original sound.' }), el('div', { class: 'knobs' }, K('trim', 'Output trim', db, 'Lower this if the clip light comes on.')), this.clipL = el('p', { class: 'note' }), ui.toggle('gen', 'fx', { label: 'Send generator through effects' })]), ui.panel('Signal order', [this.order = el('p')]), ui.panel('Good to know', [el('p', {}, 'Files, the demo track and (if you choose) the generator pass through here before they are measured, so the Analyzer and Meters show the processed sound. The compressor is the browser’s own and adds make-up gain by itself: the lower the threshold and the higher the ratio, the more it adds.')], { small: false }))));
+      el('div', { class: 'rail two' }, ui.panel('Chain', [ui.toggle(F, 'enabled', { label: 'Effects on', tip: 'Turn off to compare with the original sound.' }), el('div', { class: 'knobs' }, K('trim', 'Output trim', db, 'Lower this if the clip light comes on.')), this.clipL = el('p', { class: 'note' }), ui.toggle('gen', 'fx', { label: 'Send generator through effects' }), this.saveB = ui.btn('Save with effects', () => this.saveFx(), { icon: 'save', tip: 'Makes a new WAV file of the loaded recording or audio file with these effects applied.' })]), ui.panel('Signal order', [this.order = el('p')]), ui.panel('Good to know', [el('p', {}, 'Files, the demo track and (if you choose) the generator pass through here before they are measured, so the Analyzer and Meters show the processed sound. The compressor is the browser’s own and adds make-up gain by itself: the lower the threshold and the higher the ratio, the more it adds.')], { small: false }))));
     const names = { hp: 'High-pass', lp: 'Low-pass', bp: 'Band-pass', notch: 'Notch', eq: 'EQ', dist: 'Distortion', comp: 'Compressor', dly: 'Delay', rev: 'Reverb', pan: 'Pan' }, ord = () => { const a = fx.activeUnits; this.order.textContent = a.length ? 'In → ' + a.map(x => names[x]).join(' → ') + ' → Out' : 'In → Out (nothing is changing the sound)'; this.resp = null; }; store.on(F, ord); engine.on('built', ord); ord();
-    const m = () => { this.monBox.hidden = input.kind !== 'mic' || input.state !== 'live'; this.mon.classList.toggle('on', input.monitor); this.mon.lastChild.data = input.monitor ? 'Stop hearing the microphone' : 'Hear the microphone'; }; input.on('state', m); m();
+    const m = () => { this.monBox.hidden = input.kind !== 'mic' || input.state !== 'live'; this.mon.classList.toggle('on', input.monitor); this.mon.lastChild.data = input.monitor ? 'Stop hearing the microphone' : 'Hear the microphone'; }; input.on('state', m); m(); player.on('file', () => this.saveSync()); this.saveSync();
   }
   fader(f, i) {
     const cap = el('div', { class: 'cap' }), fill = el('div', { class: 'fill' }), out = el('output'), tr = el('div', { class: 'track', role: 'slider', tabindex: 0, 'aria-orientation': 'vertical', 'aria-label': fmtHz(f, 0) + ' gain', 'aria-valuemin': -12, 'aria-valuemax': 12 }, el('div', { class: 'zero', style: 'top:50%' }), fill, cap), set = v => { const e = S.fx.eq.slice(); e[i] = clamp(Math.round(v * 2) / 2, -12, 12); store.set('fx', 'eq', e); store.set('fx', 'eqName', 'Custom'); };
@@ -2020,29 +2223,29 @@ class PresetsTool extends Tool {
 /* ---------- Settings ---------- */
 class SettingsTool extends Tool {
   build(root) {
-    const A = 'app', dev = el('select', { 'aria-label': 'Default audio input', style: 'max-width:180px' }), fill = () => { dev.replaceChildren(el('option', { value: 'default' }, 'System default'), ...input.inputs.filter(d => d.label && d.deviceId !== 'default' && d.deviceId !== 'communications').map(d => el('option', { value: d.deviceId }, d.label))); dev.value = S.app.inputDevice; if (dev.selectedIndex < 0) { dev.append(el('option', { value: S.app.inputDevice }, 'Saved microphone')); dev.value = S.app.inputDevice; } }; dev.addEventListener('change', () => store.set(A, 'inputDevice', dev.value)); input.on('devices', fill); ui.bind(A, 'inputDevice', fill);
+    const A = 'app', dev = ui.micSelect('Default audio input'); dev.style.maxWidth = '180px';
     const sw = ['#f2b632', '#ff8a4c', '#4cc38a', '#2fb5d8', '#7fa2ff', '#e57fb0', '#d9dcdf'].map(c => el('button', { type: 'button', class: 'btn icon', style: `background:${c};border-width:2px`, 'aria-label': 'Accent ' + c, 'data-c': c, onclick: () => store.set(A, 'accent', c) })); ui.bind(A, 'accent', () => sw.forEach(b => { b.style.borderColor = b.dataset.c === S.app.accent ? 'var(--ink)' : 'transparent'; }));
     const off = ui.btn('Turn audio engine off', () => { engine.close(); ui.toast('Audio engine is off. It starts again when you play something.'); }), es = () => { off.disabled = !engine.ctx; }; engine.on('state', es); es();
     root.append(el('div', { class: 'flow' }, ui.panel('Appearance', [ui.select(A, 'theme', { label: 'Theme', options: [['charcoal', 'Charcoal'], ['midnight', 'Midnight'], ['graphite', 'Graphite'], ['daylight', 'Daylight']] }), el('div', { class: 'ctl' }, ui.label('Accent color'), el('div', { class: 'row tight' }, sw)), ui.color(A, 'accent', 'Custom accent'), ui.select(A, 'startup', { label: 'Startup screen', options: app.tools.map(t => [t.id, t.name]) })]),
       ui.panel('Performance', [ui.select(A, 'quality', { label: 'Visualization quality', tip: 'Sharpness of the displays and number of particles. Automatic uses less on phones and tablets.', options: [['auto', 'Automatic'], ['high', 'High'], ['balanced', 'Balanced'], ['low', 'Low']] }), ui.select(A, 'fps', { label: 'Animation speed limit', tip: 'Lower saves battery.', options: [['30', '30 frames/s'], ['60', '60 frames/s'], ['max', 'Match the screen']] }), el('p', {}, 'Displays slow right down when nothing is playing, and stop when the page is hidden.')]),
       ui.panel('Audio', [ui.slider(A, 'defaultVolume', { label: 'Volume at startup', fmt: v => v + ' %' }), ui.toggle(A, 'loudWarn', { label: 'Warn before loud tones', tip: 'Asks first when a tone would play above −14 dBFS, and before the first test tone.' }), ui.select(A, 'srPref', { label: 'Engine sample rate', tip: 'Automatic follows your sound card and is best for most people. Changing it stops all audio.', options: [['auto', 'Automatic'], ['44100', '44.1 kHz'], ['48000', '48 kHz'], ['96000', '96 kHz']] }), ui.select(A, 'srUnit', { label: 'Show sample rate in', options: [['kHz', 'kHz'], ['Hz', 'Hz']] }), el('div', { class: 'row' }, off)]),
-      ui.panel('Microphone', [el('div', { class: 'ctl inline' }, ui.label('Default input', 'Names appear after you have allowed the microphone once.'), dev), ui.slider('input', 'gain', { label: 'Input gain', tip: 'Digital gain. Levels you measure change with it, so leave it at 0 dB for measurements.', fmt: v => fmtDb(v) + ' dB' }), ui.toggle('input', 'echo', { label: 'Echo cancellation', tip: 'Made for calls. It alters the sound, so keep it off for measuring.' }), ui.toggle('input', 'noise', { label: 'Noise suppression', tip: 'Made for calls. Keep it off for measuring.' }), ui.toggle('input', 'agc', { label: 'Automatic gain', tip: 'Changes the level by itself. Keep it off for measuring.' }), el('p', {}, 'Your browser asks for permission the first time you press Microphone. Sound is analyzed live and never recorded, stored or sent anywhere.')]),
-      ui.panel('Your data', [el('p', {}, 'Settings and presets are kept in this browser’s local storage, and nothing leaves your device. Clearing site data removes them, so export a copy if they matter.'), el('div', { class: 'row' }, ui.btn('Manage presets', () => app.go('presets')), ui.btn('Reset all settings', () => app.resetAll(), { icon: 'reset' }))])));
+      ui.panel('Microphone', [el('div', { class: 'ctl inline' }, ui.label('Default input', 'Names appear after you have allowed the microphone once.'), dev), ui.slider('input', 'gain', { label: 'Input gain', tip: 'Digital gain. Levels you measure change with it, so leave it at 0 dB for measurements.', fmt: v => fmtDb(v) + ' dB' }), ui.toggle('input', 'echo', { label: 'Echo cancellation', tip: 'Made for calls. It alters the sound, so keep it off for measuring.' }), ui.toggle('input', 'noise', { label: 'Noise suppression', tip: 'Made for calls. Keep it off for measuring.' }), ui.toggle('input', 'agc', { label: 'Automatic gain', tip: 'Changes the level by itself. Keep it off for measuring.' }), el('p', {}, 'Your browser asks for permission the first time you press Microphone. Sound is analyzed live and never sent anywhere. It is only recorded when you press Record in the Voice Recorder.')]),
+      ui.panel('Your data', [el('p', {}, 'Settings, presets and voice recordings are kept in this browser, and nothing leaves your device. Clearing site data removes them, so export or save a copy of anything that matters. Recordings are deleted one by one in the Voice Recorder.'), el('div', { class: 'row' }, ui.btn('Manage presets', () => app.go('presets')), ui.btn('Reset all settings', () => app.resetAll(), { icon: 'reset' }))])));
   }
 }
 
 /* ---------- Help & About ---------- */
-const SHORTCUTS = [['Space', 'Start or stop the current tool’s sound, or play and pause the file'], ['Esc', 'Stop all audio (or leave full view)'], ['M', 'Mute or unmute the output'], ['+  −', 'Master volume up or down'], ['1 – 9, 0', 'Jump to a tool (in sidebar order), 0 for Home'], ['P', 'Freeze the Analyzer or Oscilloscope'], ['A', 'Oscilloscope auto set'], ['F', 'Visualizer full screen'], ['H', 'Visualizer: hide controls'], ['←  →', 'Visualizer: change style'], ['?', 'Show this list']];
-const LIMITS = [['Sound level in the room (dB SPL)', 'Needs a calibrated microphone. Every level here is digital (dBFS), relative to full scale.'], ['Real voltage', 'Needs calibrated hardware. The oscilloscope shows normalized amplitude, where 1.0 FS is digital full scale.'], ['System audio', 'Chrome and Edge on a computer only, and you must tick “Share audio” each time. Windows can share the whole system. On a Mac it may be limited to a browser tab.'], ['Choosing the output device', 'Chrome and Edge only. Safari and Firefox always use the system output here.'], ['Microphone', 'Needs HTTPS (GitHub Pages has it) or localhost, and your permission. Phones and Bluetooth headsets may filter the sound or switch to a low sample rate.'], ['True peak', 'An estimate from 4× oversampling with the ITU-R BS.1770 filter. Needs AudioWorklet. Not a certified loudness meter.'], ['Latency', 'Browser figures are estimates. The loopback test adds the time through the air and is good to about ± 10 ms.'], ['File bit depth', 'Read from WAV, AIFF, FLAC and Apple Lossless headers. MP3, AAC, Ogg and Opus don’t have one.'], ['File formats', 'Depends on the browser. MP3, WAV and M4A/AAC work everywhere. Apple Lossless generally plays only in Safari. Ogg and Opus need a recent Safari.'], ['Very low and very high tones', 'The app creates them accurately up to half the sample rate, but most speakers can’t reproduce below about 40 Hz or above about 18 kHz.'], ['FFT window', 'Browsers always use a Blackman window. Tones between two bins can read up to about 1 dB low.'], ['iPhone full screen', 'iPhones don’t allow true full screen, so the Visualizer fills the page instead.'], ['Background tabs', 'Displays pause when the page is hidden. Phones may also pause the audio.']];
+const SHORTCUTS = [['Space', 'Start or stop the current tool’s sound or a recording, or play and pause the file'], ['Esc', 'Stop all audio (or leave full view)'], ['M', 'Mute or unmute the output'], ['+  −', 'Master volume up or down'], ['1 – 9, 0', 'Jump to a tool (in sidebar order), 0 for Home'], ['P', 'Freeze the Analyzer or Oscilloscope, or pause a recording'], ['A', 'Oscilloscope auto set'], ['F', 'Visualizer full screen'], ['H', 'Visualizer: hide controls'], ['←  →', 'Visualizer: change style'], ['?', 'Show this list']];
+const LIMITS = [['Sound level in the room (dB SPL)', 'Needs a calibrated microphone. Every level here is digital (dBFS), relative to full scale.'], ['Real voltage', 'Needs calibrated hardware. The oscilloscope shows normalized amplitude, where 1.0 FS is digital full scale.'], ['System audio', 'Chrome and Edge on a computer only, and you must tick “Share audio” each time. Windows can share the whole system. On a Mac it may be limited to a browser tab.'], ['Choosing the output device', 'Chrome and Edge only. Safari and Firefox always use the system output here.'], ['Microphone', 'Needs HTTPS (GitHub Pages has it) or localhost, and your permission. Phones and Bluetooth headsets may filter the sound or switch to a low sample rate.'], ['Voice recordings', 'Saved as WAV, up to 60 minutes (30 on phones and tablets, half that in stereo). Browsers can’t make MP3 files by themselves. On phones, keep the page open: switching apps or locking the screen can stop the microphone.'], ['True peak', 'An estimate from 4× oversampling with the ITU-R BS.1770 filter. Needs AudioWorklet. Not a certified loudness meter.'], ['Latency', 'Browser figures are estimates. The loopback test adds the time through the air and is good to about ± 10 ms.'], ['File bit depth', 'Read from WAV, AIFF, FLAC and Apple Lossless headers. MP3, AAC, Ogg and Opus don’t have one.'], ['File formats', 'Depends on the browser. MP3, WAV and M4A/AAC work everywhere. Apple Lossless generally plays only in Safari. Ogg and Opus need a recent Safari.'], ['Very low and very high tones', 'The app creates them accurately up to half the sample rate, but most speakers can’t reproduce below about 40 Hz or above about 18 kHz.'], ['FFT window', 'Browsers always use a Blackman window. Tones between two bins can read up to about 1 dB low.'], ['iPhone full screen', 'iPhones don’t allow true full screen, so the Visualizer fills the page instead.'], ['Background tabs', 'Displays pause when the page is hidden. Phones may also pause the audio.']];
 class HelpTool extends Tool {
   keysTable() { return el('table', { class: 't' }, el('tbody', {}, SHORTCUTS.map(([k, t]) => el('tr', {}, el('td', { style: 'white-space:nowrap' }, el('kbd', {}, k)), el('td', {}, t))))); }
   overlay() { ui.dialog('Keyboard shortcuts', done => [this.keysTable(), el('div', { class: 'row' }, ui.btn('More help', () => { done(); app.go('help'); }), el('button', { type: 'button', class: 'btn pri', 'data-focus': true, onclick: () => done() }, 'Close'))]); }
   build(root) {
     const p = t => el('p', {}, t), tb = r => el('table', { class: 't' }, el('tbody', {}, r.map(([a, b]) => el('tr', {}, el('td', { style: 'width:34%' }, el('b', {}, a)), el('td', {}, b)))));
     root.append(el('div', { class: 'flow wide' },
-      ui.panel('Getting started', [p('1. Open the Analyzer, Oscilloscope, Visualizer or Meters.'), p('2. Pick a source in the bar at the top: Microphone, System audio, Open file, Generator or Demo track.'), p('3. Nothing plays or listens until you press something. The red Stop all button silences everything and switches the microphone off.'), p('Hover over (or tap) any label with a dotted underline to see what it does. Double-click a slider or knob to restore its default.')]), ui.panel('Keyboard shortcuts', [this.keysTable()]),
+      ui.panel('Getting started', [p('1. Open the Analyzer, Oscilloscope, Visualizer or Meters.'), p('2. Pick a source in the bar at the top: Microphone, System audio, Open file, Generator or Demo track.'), p('3. Nothing plays, listens or records until you press something. To record your voice, open the Voice Recorder. The red Stop all button silences everything and switches the microphone off.'), p('Hover over (or tap) any label with a dotted underline to see what it does. Double-click a slider or knob to restore its default.')]), ui.panel('Keyboard shortcuts', [this.keysTable()]),
       ui.panel('How the sound flows', [p('All tools share one audio engine. Files, the demo track and (if you choose) the generator go through the Effects Lab, then are measured, then go to the master volume and your speakers.'), p('The microphone is measured directly and never sent to the speakers, which prevents howling feedback. You can choose to hear it from the Effects Lab, with headphones on.'), p('Measurements are taken before the master volume, so turning the volume down doesn’t change them.')]),
-      ui.panel('Microphone permission', [p('Your browser asks the first time you press Microphone. If you blocked it, click the icon next to the web address and allow the microphone, then try again. On iPhone and iPad, open Settings, then Apps, Safari, Microphone.'), p('The microphone switches off when you press Stop all, or move to a page that doesn’t use it.')]),
+      ui.panel('Microphone permission', [p('Your browser asks the first time you press Microphone. If you blocked it, click the icon next to the web address and allow the microphone, then try again. On iPhone and iPad, open Settings, then Apps, Safari, Microphone.'), p('The microphone switches off when you press Stop all, or move to a page that doesn’t use it. The one exception is while you are recording: the Voice Recorder keeps going until you stop it, and a red button at the top shows that it is on.')]),
       ui.panel('What a browser can and can’t measure', [tb(LIMITS)]),
       ui.panel('About AUDIO LAB', [p(`Version ${VERSION}. Professional audio tools for your browser.`), p('Built with the Web Audio API, AudioWorklet, Canvas and plain JavaScript in a single HTML file. No libraries, accounts, ads, trackers or servers. After the page has loaded it works offline.'), tb([['Measured from real audio', 'Spectrum, spectrogram, waveforms, levels, true peak estimate, pitch, correlation, clipping.'], ['Calculated', 'EQ response curve, wavelength, note and decibel conversions, “At the output” level.'], ['Estimated', 'Latency, true peak, hearing ranges by age.']])])));
   }
@@ -2059,7 +2262,7 @@ class HomeTool extends Tool {
   build(root) {
     this.sc = el('div', { class: 'screen' }, emptyMsg('Nothing playing', 'Start a source and its live spectrum appears here.')); this.d = new Display(this.sc, 'Live spectrum'); this.sp = new Float32Array(2048); const card = t => el('button', { type: 'button', class: 'card', onclick: () => app.go(t.id) }, ART[t.id] ? el('span', { html: `<svg class="art" viewBox="0 0 240 118" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[t.id]}</svg>`, style: 'display:contents' }) : icon(t.id), el('span', { class: 'tx' }, el('b', {}, t.name), el('span', {}, t.blurb || t.desc)));
     const ts = app.tools.filter(t => t.id !== 'home'), main = ts.filter(t => ART[t.id]);
-    root.append(el('section', { class: 'hero' }, el('div', { class: 'txt' }, el('h1', {}, 'AUDIO LAB'), el('p', { class: 'lead' }, 'Professional audio tools for your browser'), el('div', { class: 'row' }, ui.btn('Use microphone', () => { app.go('analyzer'); input.start('mic'); }, { icon: 'mic', cls: 'big pri' }), this.fb = ui.btn('Open audio file', () => ui.pickFile(), { icon: 'file', cls: 'big' }), this.db = ui.btn('Play demo track', () => player.file ? player.toggle() : app.playDemo(), { icon: 'play', cls: 'big' })), el('p', { class: 'note', style: 'margin-top:14px;max-width:52ch' }, 'Everything runs on your device. Nothing is recorded or uploaded, and no sound plays until you ask for it.')), this.sc),
+    root.append(el('section', { class: 'hero' }, el('div', { class: 'txt' }, el('h1', {}, 'AUDIO LAB'), el('p', { class: 'lead' }, 'Professional audio tools for your browser'), el('div', { class: 'row' }, ui.btn('Use microphone', () => { app.go('analyzer'); input.start('mic'); }, { icon: 'mic', cls: 'big pri' }), this.fb = ui.btn('Open audio file', () => ui.pickFile(), { icon: 'file', cls: 'big' }), this.db = ui.btn('Play demo track', () => player.file ? player.toggle() : app.playDemo(), { icon: 'play', cls: 'big' })), el('p', { class: 'note', style: 'margin-top:14px;max-width:52ch' }, 'Everything runs on your device. Nothing is uploaded, and nothing plays or records until you ask for it.')), this.sc),
       el('section', { class: 'cards' }, main.map(card)), el('h2', { class: 'sect' }, 'More tools'), el('section', { class: 'cards sec' }, ts.filter(t => !ART[t.id] && t.id !== 'settings' && t.id !== 'help').map(card)));
     const s = () => { this.db.disabled = !!app.rendering; if (app.rendering) return this.db.replaceChildren(icon('player'), 'Composing…'); this.db.replaceChildren(icon(player.playing ? 'pause' : 'play'), player.playing ? 'Pause' : player.file ? 'Play ' + (player.name.length > 18 ? player.name.slice(0, 16) + '…' : player.name) : 'Play demo track'); }; player.on('state', s); player.on('file', s); s();
   }
@@ -2091,7 +2294,7 @@ class UIController {
     const t = this.byId[id]; if (!t) return; const main = $('#main');
     if (this.cur && this.cur !== t) { this.cur.leave(); if (testTone.playing) testTone.stop(); }
     // The microphone is released as soon as you move to a page that doesn't use it.
-    if (!t.source && input.state === 'live') { const m = input.kind; input.stop(); ui.toast(m === 'mic' ? 'Microphone switched off.' : 'System audio capture stopped.'); }
+    if (!t.source && !t.mic && input.state === 'live' && !recorder.busy) { const m = input.kind; input.stop(); ui.toast(m === 'mic' ? 'Microphone switched off.' : 'System audio capture stopped.'); }
     ui.hideTip(); $('#io')?.classList.remove('open'); this.cur = t; const node = t.mount(); if (main.firstChild !== node) main.replaceChildren(node); main.scrollTop = 0;
     if (location.hash.slice(1) !== id) history[location.hash ? 'pushState' : 'replaceState'](null, '', '#' + id);
     document.title = id === 'home' ? 'AUDIO LAB – Professional Audio Tools for Your Browser' : `${t.name} – AUDIO LAB`;
@@ -2106,10 +2309,11 @@ class UIController {
   }
   topbar() {
     const inS = el('select', { 'aria-label': 'Audio input' }), outS = el('select', { 'aria-label': 'Audio output' }), vol = el('input', { type: 'range', min: 0, max: 100, 'aria-label': 'Master volume' }), vo = el('output'), mb = ui.btn('', () => engine.setMuted(!engine.muted), { cls: 'icon', aria: 'Mute output', tip: 'Mute the output (M). Measurements keep running.' });
-    this.stopB = ui.btn('Stop all', () => this.stopAll(), { icon: 'stop', cls: 'stop', tip: 'Stop every sound and release the microphone (Esc)' });
+    this.recB = el('button', { type: 'button', class: 'btn recnow', hidden: true, onclick: () => this.go('rec'), 'aria-label': 'Recording. Open the Voice Recorder' }, el('i', { class: 'dot' }), el('span')); const rs = () => { const on = recorder.state === 'rec' || recorder.state === 'pause'; this.recB.hidden = !on; document.body.classList.toggle('recording', on); this.recB.classList.toggle('paused', recorder.state === 'pause'); }; recorder.on('state', rs); rs();
+    this.stopB = ui.btn('Stop all', () => this.stopAll(), { icon: 'stop', cls: 'stop', tip: 'Stop every sound, finish any recording and release the microphone (Esc)' });
     const io = el('div', { class: 'io', id: 'io' }, el('label', {}, 'Input', inS), el('label', {}, 'Output', outS), el('label', {}, el('span', { class: 'only-s' }, 'Master volume'), el('span', { class: 'vol' }, vol, vo)));
     const ioB = ui.btn('', e => { e.stopPropagation(); io.classList.toggle('open'); }, { icon: 'io', cls: 'icon only-s', aria: 'Input, output and volume' }); addEventListener('pointerdown', e => { if (!io.contains(e.target) && !ioB.contains(e.target)) io.classList.remove('open'); });
-    $('#topbar').append(el('button', { type: 'button', class: 'brand', onclick: () => this.go('home'), 'aria-label': 'AUDIO LAB home' }, el('span', { html: '<svg viewBox="0 0 38 32" fill="none" stroke="var(--accent)" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16h5l4-11 7 23 6-18 3.500 9 1.500-3h7"/></svg>' }), el('b', {}, 'AUDIO LAB')), el('span', { class: 'mode', id: 'modeName' }), el('span', { class: 'grow' }), io, ioB, mb, this.stopB, ui.btn('', () => this.go('settings'), { icon: 'settings', cls: 'icon ghost hide-s', aria: 'Settings', tip: 'Settings' }), ui.btn('', () => this.go('help'), { icon: 'help', cls: 'icon ghost hide-s', aria: 'Help and about', tip: 'Help and about' }));
+    $('#topbar').append(el('button', { type: 'button', class: 'brand', onclick: () => this.go('home'), 'aria-label': 'AUDIO LAB home' }, el('span', { html: '<svg viewBox="0 0 38 32" fill="none" stroke="var(--accent)" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16h5l4-11 7 23 6-18 3.500 9 1.500-3h7"/></svg>' }), el('b', {}, 'AUDIO LAB')), el('span', { class: 'mode', id: 'modeName' }), el('span', { class: 'grow' }), io, ioB, mb, this.recB, this.stopB, ui.btn('', () => this.go('settings'), { icon: 'settings', cls: 'icon ghost hide-s', aria: 'Settings', tip: 'Settings' }), ui.btn('', () => this.go('help'), { icon: 'help', cls: 'icon ghost hide-s', aria: 'Help and about', tip: 'Help and about' }));
     vol.addEventListener('input', () => engine.setVolume(vol.value)); const v = () => { vol.value = engine.volume; vol.style.setProperty('--p', engine.volume + '%'); vo.textContent = Math.round(engine.volume) + ' %'; mb.replaceChildren(icon(engine.muted ? 'mute' : 'vol')); mb.classList.toggle('on', engine.muted); mb.setAttribute('aria-pressed', engine.muted); }; engine.on('volume', v); v();
     const fill = () => {
       const names = input.inputs.some(d => d.label);
@@ -2118,7 +2322,7 @@ class UIController {
       const outs = engine.canSelectOutput ? input.outputs.filter(d => d.label && d.deviceId !== 'default' && d.deviceId !== 'communications') : []; outS.replaceChildren(el('option', { value: '' }, 'System default'), ...outs.map(d => el('option', { value: d.deviceId }, d.label))); outS.value = engine.outputId; outS.disabled = !engine.canSelectOutput; outS.title = engine.canSelectOutput ? (outs.length ? '' : 'Turn the microphone on once to let the browser list your output devices.') : 'This browser always uses the system’s output device.';
     };
     input.on('devices', fill); input.on('state', fill); fill(); if (navigator.mediaDevices) input.refresh();
-    inS.addEventListener('change', () => { const v = inS.value; if (v === 'off') return input.stop(); if (!this.cur.source) this.go('analyzer'); if (v === 'system') input.start('system'); else { store.set('app', 'inputDevice', v); input.start('mic', v); } });
+    inS.addEventListener('change', () => { const v = inS.value; if (v === 'off') return input.stop(); if (!this.cur.source && !this.cur.mic) this.go('analyzer'); if (v === 'system') input.start('system'); else { store.set('app', 'inputDevice', v); input.start('mic', v); } });
     outS.addEventListener('change', () => engine.setOutput(outS.value).catch(e => { engine.outputId = ''; fill(); ui.toast('That output could not be used: ' + errText(e), 'err'); }));
   }
   statusbar() {
@@ -2161,7 +2365,7 @@ class UIController {
     requestAnimationFrame(x => this.loop(x)); const gap = t - this.last, quiet = (!engine.running || !engine.active.size) && t - engine.lastActive > 3500 && t - this.busy > 1200, cap = quiet ? 125 : S.app.fps === '30' ? 1000 / 30 : S.app.fps === '60' ? 1000 / 60 : 0;
     if (t < (this.due || 0) - 2 && this.due - t <= cap) return; this.due = clamp((this.due || 0) + cap, t, t + cap);      // keeps the average right on 120 and 144 Hz screens
     const dt = Math.min(gap, 1500) / 1000; this.last = t;
-    try { meter.tick(t, dt); if (this.cur.slot) this.sourceBar.frame(); this.cur.frame(t, dt); } catch (e) { if (this.lastErr !== e.message) { this.lastErr = e.message; console.error(e); } }
+    try { if (!this.recB.hidden) { const x = fmtTime(recorder.time), s = this.recB.lastChild; if (s.textContent !== x) s.textContent = x; } meter.tick(t, dt); if (this.cur.slot) this.sourceBar.frame(); this.cur.frame(t, dt); } catch (e) { if (this.lastErr !== e.message) { this.lastErr = e.message; console.error(e); } }
   }
 }
 
@@ -2176,6 +2380,7 @@ const app = new UIController([
   new VisualizerTool('viz', 'Music Visualizer', 'Instruments', 'Seven styles that move with your music', { source: true, fit: true, preset: 'viz', short: 'Visualizer', blurb: 'Seven full-screen styles that move with your music. Made for a big screen.' }),
   new MetersTool('meters', 'Audio Meters', 'Measure', 'VU, LED, peak, RMS and true peak', { source: true, preset: 'meters', blurb: 'VU needles, LED and stereo meters, RMS, true peak estimate and clipping.' }),
   new StereoTool('stereo', 'Stereo & Phase', 'Measure', 'Correlation, balance, width and mono check', { source: true, blurb: 'Phase correlation, balance, width and a Lissajous display.' }),
+  new RecorderTool('rec', 'Voice Recorder', 'Play & shape', 'Record your voice, play it back and save it', { mic: true, blurb: 'Record your voice, watch it live, play it back and save it as a WAV file.' }),
   new PlayerTool('player', 'File Player', 'Play & shape', 'Play and inspect audio files, privately', { blurb: 'Play local files, see the whole waveform and check for clipping.' }),
   new EffectsTool('fx', 'Effects Lab', 'Play & shape', 'Equalizer, filters, dynamics and space', { source: true, preset: 'fx', blurb: '9-band EQ, filters, reverb, delay, distortion, compressor and pan.' }),
   new SpeakerTool('speaker', 'Speaker Test', 'Test', 'Sweeps, channel checks and test tones', { preset: 'speaker', blurb: 'Sweeps, single tones, and left, right and phase checks.' }),
@@ -2186,7 +2391,7 @@ const app = new UIController([
   new HelpTool('help', 'Help & About', 'App', 'How things work, shortcuts and limitations'),
 ]);
 app.init();
-window.AudioLab = { engine, input, generator, testTone, player, fx, meter, store, presets, app, beeps, metronome, Pitch, Wave, Spectrum, Scope, encodeWav, readAudioHeader, FFT_CAL, VERSION };   // for the browser console
+window.AudioLab = { engine, input, generator, testTone, player, recorder, fx, meter, store, presets, app, beeps, metronome, Pitch, Wave, Spectrum, Scope, encodeWav, readAudioHeader, FFT_CAL, VERSION };   // for the browser console
 </script>
 </body>
 </html>
